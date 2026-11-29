@@ -65,6 +65,11 @@ function bar(v) {
   return `<div class="bar">${v.map((x, j) => `<span class="${j === 1 ? "r" : ""}" style="width:${x / tot * 100}%;background:${MC[j]}">${x / tot > .09 ? x : ""}</span>`).join("")}</div>`;
 }
 
+// 学科別のデータ(学科が複数ある高校。index.html の kaT と同じ)
+function kaT(d){if(!d.ka)return "";
+ const row=k=>`<tr><th>${k.k}<small>${k.n?"開示"+k.n+"人":"開示なし"}${k.ref?'<span class="rf">参考</span>':""}</small></th><td>${k.b}<i>/</i>${k.j}</td>${k.t?`<td><b class="av">${k.t[0]}</b><i>/</i><b class="bd">${k.t[1]}</b></td><td><b class="av">${k.y[0]}</b><i>/</i><b class="bd">${k.y[1]}</b></td>`:`<td class="na" colspan="2">${k.n?"開示データが少ないため掲載なし":"開示データなし"}</td>`}</tr>`;
+ return `<div class="ka"><div class="ka-h">学科別のデータ(2026年度入試)</div><table><thead><tr><th>学科</th><th>倍率<small>志願/実質</small></th><th>5教科<small>平均/ボーダー</small></th><th>中3の内申<small>平均/ボーダー</small></th></tr></thead><tbody>${d.ka.map(row).join("")}</tbody></table><p class="ka-n">倍率は埼玉県教育委員会の発表(志願=志願確定者数÷入学許可予定者数、実質=実受検者数÷入学許可候補者数)。5教科・内申は合格者の開示得点から教室が算出(ボーダー=下位1/4)。開示が5人未満の学科は載せていません。「参考」は5〜9人の少ないデータです。</p></div>`}
+
 function goal(d) {
   const G = d.g;
   if (!G || G.few) return `<div class="goal few">合否の目安:2026年度の開示データが少ないため掲載していません</div>`;
@@ -450,7 +455,7 @@ ${glance(p.slug, p.name, (TK[p.slug] || {}).fit, sec, ft ? "#feature" : "#point"
 
 ${sec("goal")}<div class="in">
   <div class="h2"><span class="en">BORDER</span><h2>何点取れば合格?<br>合否の目安</h2></div>
-  ${ds.map(d => `<div class="box">${ds.length > 1 ? `<h3 class="h3">${d.d}</h3>` : ""}${goal(d)}</div>`).join("\n  ")}
+  ${ds.map(d => `<div class="box">${ds.length > 1 ? `<h3 class="h3">${d.d}</h3>` : ""}${goal(d)}${kaT(d)}</div>`).join("\n  ")}
   ${ds.every(d => !d.g || d.g.few) ? "" : `<p class="note">2026年度入試を受けた先輩の開示得点(民間の調査資料)をもとに、学習空間 深谷上柴教室が算出しました。「安心ライン」は合格者の平均、「ボーダー」は合格者を点数順に並べた下から4分の1の位置です(5教科は5点単位に丸めています)。${ds.some(d => d.sel) ? "数学・英語は学校選択問題のため、学校選択問題を使わない高校とは点数を比べられません。" : ""}年度によって問題の難しさや倍率が変わるため、あくまで目安です。</p>`}
   ${subOK(p) ? `<a class="more" href="../${p.slug}-naishin/#calc" style="margin-top:12px">自分の内申で、学力検査は何点必要? 計算する ›</a>` : ""}
 </div></section>
