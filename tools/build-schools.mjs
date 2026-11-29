@@ -70,6 +70,20 @@ function kaT(d){if(!d.ka)return "";
  const row=k=>`<tr><th>${k.k}<small>${k.n?"開示"+k.n+"人":"開示なし"}${k.ref?'<span class="rf">参考</span>':""}</small></th><td>${k.b}<i>/</i>${k.j}</td>${k.t?`<td><b class="av">${k.t[0]}</b><i>/</i><b class="bd">${k.t[1]}</b></td><td><b class="av">${k.y[0]}</b><i>/</i><b class="bd">${k.y[1]}</b></td>`:`<td class="na" colspan="2">${k.n?"開示データが少ないため掲載なし":"開示データなし"}</td>`}</tr>`;
  return `<div class="ka"><div class="ka-h">学科別のデータ(2026年度入試)</div><table><thead><tr><th>学科</th><th>倍率<small>志願/実質</small></th><th>5教科<small>平均/ボーダー</small></th><th>中3の内申<small>平均/ボーダー</small></th></tr></thead><tbody>${d.ka.map(row).join("")}</tbody></table><p class="ka-n">倍率は埼玉県教育委員会の発表(志願=志願確定者数÷入学許可予定者数、実質=実受検者数÷入学許可候補者数)。5教科・内申は合格者の開示得点から教室が算出(ボーダー=下位1/4)。開示が5人未満の学科は載せていません。「参考」は5〜9人の少ないデータです。</p></div>`}
 
+// 内申点ページ:学科を選んで、その学科のボーダーを表示する(d.ka があるときだけ)
+function kaFacts(k) {
+  const y = k.y ? `<div class="fact"><small>合格者の平均</small><b>${k.y[0]}</b><small>中3・45点満点</small></div><div class="fact"><small>ボーダー(下位1/4)</small><b>${k.y[1]}</b><small>ここを下回ると厳しい</small></div>` : `<div class="fact"><small>合格者の内申</small><b style="font-size:16px">${k.n ? "データが少なく掲載なし" : "開示データなし"}</b></div>`;
+  return y + `<div class="fact"><small>5教科のボーダー</small><b>${k.t ? k.t[1] + "<span>点</span>" : "—"}</b><small>${k.t ? "平均 " + k.t[0] + "点" : "500点満点"}</small></div><div class="fact"><small>2026志願倍率</small><b style="font-size:22px">${k.b}</b><small>実質倍率 ${k.j}</small></div>`;
+}
+function kaNote(k) {
+  return k.n ? `2026年度入試の${k.k}の合格者(開示${k.n}人)から当教室が算出。${k.t ? (k.ref ? "人数が少ないため、参考程度にしてください。" : "") : "5人未満のため、内申と5教科は載せていません。"}` : `${k.k}は開示データがないため、内申と5教科は載せていません。`;
+}
+function kaPick(d) {
+  const id = "ka" + Math.abs([...d.n].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7));
+  return `<div class="box gl" id="${id}"><h3 class="h3">学科を選んでボーダーを見る</h3><label class="nc-l">学科<select id="${id}s">${d.ka.map((k, i) => `<option value="${i}">${esc(k.k)}</option>`).join("")}</select></label><div class="facts gk" id="${id}f">${kaFacts(d.ka[0])}</div><p class="note" id="${id}n" style="margin-top:4px">${kaNote(d.ka[0])}</p>
+  <script>(()=>{const K=${JSON.stringify(d.ka.map(k => ({ f: kaFacts(k), n: kaNote(k) })))};const s=document.getElementById("${id}s");s.addEventListener("change",()=>{const k=K[+s.value];document.getElementById("${id}f").innerHTML=k.f;document.getElementById("${id}n").textContent=k.n})})();</script></div>`;
+}
+
 function goal(d) {
   const G = d.g;
   if (!G || G.few) return `<div class="goal few">合否の目安:2026年度の開示データが少ないため掲載していません</div>`;
@@ -841,6 +855,7 @@ function naishinPage(p) {
   return shell(title, desc, url, ld, nav) + hero(`<a href="../" style="color:#fff">高校入試ナビ</a> › <a href="../${p.slug}/" style="color:#fff">${p.name}</a> › 内申点`, "2027年度(令和9年度)入試 対応", `埼玉県${p.area}・${d0.d}`, `${p.name}の<br>内申点は何点必要?`, `${ans}。通知表の数字が入試で何点になるのか、${p.name}の学年の比率と調査書の配点から説明します。`) + `${sec("answer")}<div class="in">
   <div class="h2"><span class="en">ANSWER</span><h2>${p.name}合格に<br>必要な内申点</h2></div>
   ${ds.map(d => `<div class="box gl">${ds.length > 1 ? `<h3 class="h3">${d.d}</h3>` : ""}<div class="facts gk">${d.g && !d.g.few ? `<div class="fact"><small>合格者の平均</small><b>${d.g.y[0]}</b><small>中3・45点満点</small></div><div class="fact"><small>合格者の下位1/4</small><b>${d.g.y[1]}</b><small>ここを下回ると厳しい</small></div>` : (naOf(d) !== "—" ? `<div class="fact"><small>内申の目安</small><b>${naOf(d)}</b><small>当教室の目安</small></div>` : `<div class="fact"><small>合格者の内申</small><b style="font-size:16px">データが少なく掲載なし</b></div>`)}<div class="fact"><small>学年の比率</small><b style="font-size:22px">${d.r}</b><small>中1:中2:中3</small></div></div></div>`).join("\n  ")}
+  ${ds.filter(d => d.ka).map(kaPick).join("\n  ")}
   <p class="note">合格者の内申は、2026年度入試を受けた先輩の開示資料(民間の調査資料)をもとに当教室が集計したものです。「下位1/4」は、合格者を内申の順に並べて下から4分の1の位置です。年度によって変わるため、あくまで目安です。</p>
 </div></section>
 
