@@ -1,0 +1,34 @@
+# main に push すると、高校別ページを作り直して GitHub Pages(https://fukaya-juku.github.io/nyushi/)に公開する
+# 「作る(build)」と「公開する(deploy)」を別のジョブに分けている。
+# 同じジョブで続けて公開すると、まれに「github-pages の成果物が見つからない」という GitHub 側の一時的な失敗が起きるため。
+name: 公開
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    # 非公開リポジトリ(nyushi-src)に移したあとは、deploy-public.yml が公開する
+    if: github.repository == 'fukaya-juku/nyushi'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
